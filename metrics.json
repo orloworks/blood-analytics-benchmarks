@@ -1,0 +1,78 @@
+{
+  "comp": [
+    6
+  ],
+  "cagr": [
+    7
+  ],
+  "avg_return": [
+    8,
+    1
+  ],
+  "avg_win": [
+    9
+  ],
+  "avg_loss": [
+    10
+  ],
+  "best": [
+    11
+  ],
+  "worst": [
+    12
+  ],
+  "win_rate": [
+    13,
+    1
+  ],
+  "profit_factor": [
+    15
+  ],
+  "payoff_ratio": [
+    14
+  ],
+  "volatility": [
+    1
+  ],
+  "var": [
+    50,
+    0.95
+  ],
+  "cvar": [
+    51,
+    0.95
+  ],
+  "max_drawdown": [
+    3
+  ],
+  "sharpe": [
+    4
+  ],
+  "sortino": [
+    5
+  ],
+  "calmar": [
+    19
+  ],
+  "omega": [
+    20
+  ],
+  "gain_to_pain_ratio": [
+    21
+  ],
+  "tail_ratio": [
+    42
+  ],
+  "common_sense_ratio": [
+    43
+  ],
+  "kelly_criterion": [
+    23
+  ],
+  "skewness": [
+    40
+  ],
+  "kurtosis": [
+    41
+  ]
+}

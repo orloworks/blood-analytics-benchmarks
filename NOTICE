@@ -1,0 +1,6 @@
+The benchmark uses the NanuQuant Blood field order, operation identifiers and
+calling conventions from orloworks/nanuquant-blood at
+70586b5467a0f0887749b3395a48aaf207bc7918. See licenses/ for original notices.
+NanuQuant source and binaries are built locally under build/ and excluded from
+version control. Keep upstream notices when redistributing derived artifacts.
+The pinned numerical subject includes its own notices in subjects/blood-stats.

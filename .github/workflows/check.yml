@@ -1,0 +1,45 @@
+name: Compatibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        default: standard
+        options: [quick, standard, large]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Set up LLVM and numerical references
+        run: |
+          if ! test -x /usr/lib/llvm-19/bin/wasm-ld || ! test -x /usr/lib/llvm-19/bin/clang; then
+            sudo apt-get update
+            sudo apt-get install -y clang-19 lld-19
+          fi
+          echo /usr/lib/llvm-19/bin >> "$GITHUB_PATH"
+          python -m pip install -r requirements.txt
+      - name: Verify reference contracts
+        run: python3 -m unittest discover tests
+      - name: Check both compiler versions and runtimes
+        env:
+          PROFILE: ${{ inputs.profile || 'quick' }}
+        run: ./run.sh "$PROFILE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blood-analytics-results
+          path: results/
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+extern double bs_normal_cdf(double z);
+extern double variance_fast(const double *x_ptr, size_t x_len);
+extern double variance_two_pass(const double *x_ptr, size_t x_len);
+extern int32_t bs_abi_version(void);
+extern int32_t bs_describe(const double *x_ptr, size_t x_len, double *out_ptr, size_t out_len);
+extern int32_t bs_normal_ppf(const double *p_ptr, size_t p_len, double *out_ptr, size_t out_len);
+extern int32_t bs_pair(const double *x_ptr, size_t x_len, const double *y_ptr, size_t y_len, double *out_ptr, size_t out_len);
+extern int32_t bs_quantile(const double *x_ptr, size_t x_len, double p, double *out_ptr, size_t out_len);
+extern int32_t bs_rolling(const double *x_ptr, size_t x_len, uint32_t width, double *out_ptr, size_t out_len);
+extern int32_t tails_select(const double *x_ptr, size_t x_len, double *out_ptr, size_t out_len);
+extern int32_t tails_sort(const double *x_ptr, size_t x_len, double *out_ptr, size_t out_len);

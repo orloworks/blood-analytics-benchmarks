@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood analytics · Orloworks</title>
+<style>
+:root {color-scheme:light dark;--ink:light-dark(#15232e,#ecf3f8);--soft:light-dark(#506276,#abbaca);--rule:light-dark(#d7dfe4,#39444e);--accent:light-dark(#00745b,#6be1bc);--scalar:light-dark(#536ba1,#9bb9ff)}
+* {box-sizing:border-box}
+body {margin:0 auto;color:var(--ink);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:970px;padding:32px clamp(14px,4%,48px) 56px;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+h1 {font-size:clamp(30px,6vw,44px);letter-spacing:-.055em;line-height:1.15;margin:8px 0}
+h2{font-size:21px;letter-spacing:-.035em}
+.small,small,th,footer{color:var(--soft);font-size:13px}
+.tag{font:600 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+header{border-top:3px solid var(--ink);padding-top:15px}
+section,footer{margin-top:25px;padding-top:20px;border-top:1px solid var(--rule)}
+.line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+select{font:inherit;font-size:14px;color:inherit;background:Canvas;border:1px solid var(--rule);border-radius:6px;padding:6px}
+label{display:flex;align-items:center;gap:5px;font-size:13px}
+.row{display:grid;grid-template-columns:175px 1fr 92px;gap:10px;align-items:center;font-size:14px;margin:13px 0}
+.track{height:16px;position:relative;background:color-mix(in srgb,var(--rule) 35%,transparent);border-radius:3px}
+.fill{height:100%;background:var(--accent);border-radius:3px}
+.row:nth-child(-n+2) .fill{background:var(--scalar)}
+.num{text-align:right;font-family:ui-monospace,monospace;font-size:13px}
+#insight{margin:18px 0 4px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:10px 0 12px;font-size:14px}
+td,th{border-bottom:1px solid var(--rule);text-align:right;padding:8px 8px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+th{font-weight:500} .best{color:var(--accent);font-weight:650}
+summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:12px}
+pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:530px){.row{grid-template-columns:110px 1fr 77px;gap:6px;font-size:12px}.num{font-size:11px}body{padding-top:16px}.track{height:12px}td,th{font-size:12px}h2{font-size:18px}}
+</style>
+<header>
+<div class="line"><span class="tag">Orloworks / Benchmarks</span><span id="stamp" class="small"></span></div>
+<h1>Blood analytics</h1>
+<p id="context" class="small"></p>
+</header>
+<section>
+<div class="line"><h2>One report, 24 financial metrics</h2><span id="profile" class="tag"></span></div>
+<p class="small">Median time per complete NanuQuant report. Shorter bars are faster.</p>
+<div class="controls">
+<label>Runtime <select id="runtime"><option value="native">Native · Python</option><option value="wasm">Wasm · Node</option></select></label>
+<label>Compiler <select id="version"></select></label>
+<label>Returns <select id="size"></select></label>
+</div>
+<div id="bars"></div>
+<p id="insight" aria-live="polite"></p><p class="small">The middle two rows copy input once. Fusion changes dispatch count and shares calculations. Raw exports exclude installation, cold starts and package validation.</p>
+<details><summary>Sample spread and input transfers</summary><div class="scroll" id="samples"></div></details>
+</section>
+<section>
+<div class="line"><h2>Native statistics</h2><label>Fixture <select id="shape"></select></label></div>
+<div class="scroll" id="grid"></div>
+<p class="small">Prepared NumPy arrays. Basic Blood uses two passes for variance and a full sort for quantiles. The baseline column runs the same optimized code on the baseline compiler.</p>
+</section>
+<section>
+<div class="line"><h2>Blood Stats bindings</h2><span id="bindingVersion" class="small"></span></div>
+<p class="small">2,520 input values per call, except for the scalar CDF. Timings include validation and result creation.</p>
+<div class="scroll" id="bindings"></div>
+</section>
+<footer>
+<p id="evidence"></p>
+<details><summary>Reproduction metadata and differences</summary><pre id="details"></pre></details>
+</footer>
+<script>
+const result=__PAYLOAD__;
+const {meta,wasm,native,timings,bindings}=result;
+const el=id=>document.getElementById(id);
+const version=i=>meta.compiler[i].split(' ')[1];
+const fmt=ms=>ms<1?(ms*1e3).toFixed(2)+' µs':ms.toFixed(2)+' ms';
+const amount=n=>n.toLocaleString('en-US');
+const paths=['scalar-copy-each','scalar-copy-once','fused-copy-once','fused-resident'];
+const labels=['24 calls · 24 copies','24 calls · 1 copy','Fused · 1 copy','Fused · resident'];
+function table(id,header,rows){
+ const box=document.createElement('table');
+ const top=box.createTHead().insertRow();
+ for(const h of header){const cell=document.createElement('th');cell.textContent=h;top.append(cell)}
+ const body=box.createTBody();
+ for(const row of rows){
+  const tr=body.insertRow();
+  for(const value of row){
+   const td=tr.insertCell();
+   if(typeof value==='number'){
+    td.textContent=fmt(value);
+    if(value===Math.min(...row.slice(1).filter(v=>typeof v==='number')))td.className='best';
+   }else td.textContent=value;
+  }
+ }
+ el(id).replaceChildren(box);
+}
+function show(){
+ const n=Number(el('size').value),v=Number(el('version').value);
+ const selected=result[el('runtime').value].rows.filter(r=>r.n===n&&r.version===v);
+ const rows=paths.map(path=>selected.find(r=>r.path===path));
+ const times=rows.map(r=>r.medianMs);
+ el('bars').innerHTML=times.map((t,i)=>'<div class="row"><span>'+labels[i]+'</span><div class="track"><div class="fill" style="width:'+100*t/Math.max(...times)+'%"></div></div><span class="num">'+fmt(t)+'</span></div>').join('');
+ const ratio=times[1]/times[2];
+ el('insight').textContent=ratio>=1?'Fusion ran '+ratio.toFixed(2)+'× as fast with one input copy.':'Fusion took '+(1/ratio).toFixed(2)+'× as long with one input copy.';
+ table('samples',['Path','Min','Median','Max','Input copied'],rows.map((r,i)=>[labels[i],fmt(Math.min(...r.samplesMs)),fmt(r.medianMs),fmt(Math.max(...r.samplesMs)),amount(r.copiedInputBytes)+' B']));
+ const chosen=el('shape').value;
+ const stats=timings.filter(r=>r.kind+'/'+r.n===chosen);
+ table('grid',['Statistic','Basic','Optimized','NumPy','Baseline'],stats.map((r,i)=>[i?'5th + 95th pct.':'Sample variance',...r.medianMs]));
+ const entry=bindings.filter(r=>r.version===(v?'next':'base'));
+ el('bindingVersion').textContent='Blood '+version(v);
+ table('bindings',['Function','Python','JS typed','JS array'],[...new Set(entry.map(r=>r.name))].map(name=>{
+  const find=t=>entry.find(r=>r.name===name&&r.target===t)?.medianMs;
+  return [name,find('Python'),find('JS Float64Array')??find('JS scalar'),find('JS number[]')??'—'];
+ }));
+}
+el('stamp').textContent=wasm.date.slice(0,10)+' UTC';
+el('context').textContent=[wasm.cpu,wasm.platform+' '+wasm.arch,meta.rounds+' measured rounds',meta.profile+' run'].join('  ·  ');
+el('profile').textContent=meta.profile==='quick'?'Smoke test':'Single session';
+for(let i=0;i<2;i++) el('version').add(new Option(version(i),i));
+el('version').value='1';
+for(const n of Object.keys(wasm.observations).reverse())el('size').add(new Option(amount(+n),n));
+for(const key of [...new Set(timings.map(r=>r.kind+'/'+r.n))]){
+ const [kind,n]=key.split('/');
+ el('shape').add(new Option(kind.replaceAll('-',' ')+' · '+amount(+n),key));
+}
+el('shape').value=timings.filter(r=>r.kind==='returns').map(r=>'returns/'+r.n).at(-1);
+el('evidence').textContent=result.cases+' statistical fixtures passed across native and Wasm on both compilers. '+result.differences.length+' differed within tolerance. All timed report outputs were checked against NumPy and SciPy.';
+el('details').textContent=JSON.stringify({meta, node:wasm.node,nanuquant:wasm.revision,wasm:wasm.modules,native:native.modules,differences:result.differences},null,2);
+for(const x of document.querySelectorAll('select'))x.onchange=show;
+show();
+</script>
+</html>
