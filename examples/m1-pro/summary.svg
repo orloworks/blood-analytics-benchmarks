@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 354" role="img" aria-labelledby="t d">
+<title id="t">Time to compute 24 NanuQuant metrics with one input copy</title>
+<desc id="d">Median time in milliseconds, 10 million returns on an Apple M1 Pro. Native scalar 866, fused 160. Wasm scalar 818, fused 184.</desc>
+<rect width="920" height="354" rx="14" fill="#101c29"/>
+<g font-family="system-ui,sans-serif" fill="#edf6fd">
+<text x="30" y="44" font-size="23" font-weight="600">NanuQuant · 24 metrics from 10 million returns</text>
+<text x="30" y="73" font-size="15" fill="#b4c4d6">One input copy per report · Median elapsed time · Lower is faster</text>
+<text x="30" y="120" font-size="16">Native · 24 calls</text><rect x="190" y="103" rx="4" width="580.36" height="23" fill="#93aff5"/><text x="782.36" y="120" font-size="16" font-family="monospace">866.2 ms</text>
+<text x="30" y="158" font-size="16">Native · Fused</text><rect x="190" y="141" rx="4" width="107.13" height="23" fill="#62dbb8"/><text x="309.13" y="158" font-size="16" font-family="monospace">159.9 ms</text>
+<text x="30" y="219" font-size="16">Wasm · 24 calls</text><rect x="190" y="202" rx="4" width="547.95" height="23" fill="#93aff5"/><text x="749.95" y="219" font-size="16" font-family="monospace">817.8 ms</text>
+<text x="30" y="257" font-size="16">Wasm · Fused</text><rect x="190" y="240" rx="4" width="123.06" height="23" fill="#62dbb8"/><text x="325.06" y="257" font-size="16" font-family="monospace">183.7 ms</text>
+<path stroke="#37495b" d="M30 294H890"/><text x="30" y="326" font-size="15" fill="#b4c4d6">Blood 0.0.26 · Apple M1 Pro · 11 measured rounds · Single session · Raw exports</text></g></svg>

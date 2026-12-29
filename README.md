@@ -12,6 +12,13 @@ and [NanuQuant Blood](https://github.com/orloworks/nanuquant-blood). Both are
 Orloworks projects. This repository owns the fixtures, reference calculations
 and measurements separately from the code being timed.
 
+![Median time per report with one shared input copy](examples/m1-pro/summary.svg)
+
+[Inspect the example run, raw samples and limitations](examples/m1-pro/)
+or [download the interactive report](https://raw.githubusercontent.com/orloworks/blood-analytics-benchmarks/main/examples/m1-pro/index.html)
+and open it locally. This compares two ways of calling Blood with the same
+data, on one laptop.
+
 ## Run it
 
 Use macOS arm64 or Linux x86-64 with Bash, Python 3.13, Node 24+, curl, tar,
